@@ -1,29 +1,24 @@
 # Mouheb Bairam — Portfolio
 
-Personal e-portfolio for my work, studies, and projects in software engineering.
-
-## Live website
+I study Computer Systems Engineering at SMU MedTech in Tunis. I’m interested in how software interprets sensor readings and communicates with devices in the field.
 
 [Visit my portfolio](https://mouhebbrm.github.io/)
 
-## About
+## Embedded systems projects
 
-I am a Software Engineering student at SMU MedTech in Tunis. My interests include computer systems, embedded software, IoT, and network operations.
+**Safe Ride** is a smart helmet prototype my team presented at SMU Project Day. We explored crash detection, health monitoring and emergency alerts using a Raspberry Pi 4, Python, an MPU6050 motion sensor and GSM connectivity.
 
-## Portfolio sections
+**CareWalk** is a smart cane prototype developed with my team. It combines ultrasonic obstacle sensing, fall detection and GPS location sharing. The prototype brings together an Arduino Mega running C++, a custom PCB and an Expo mobile app.
 
-- Profile and career direction
-- Projects and technical skills
-- Education, experience, and communities
-- Awards and certificates
-- Campus and personal interests
+[See the prototypes, photos and project details](https://mouhebbrm.github.io/#projects)
 
-## Built with
+## Other work
 
-- HTML5
-- CSS3, including responsive layouts and animations
-- JavaScript
+- Built a Snake game in Python with Pygame and a desktop calculator with JavaFX.
+- Gained experience in network monitoring and operations at Tunisie Telecom and in IT infrastructure and HR at Banque Zitouna.
 
-## Deployment
+[Explore my experience](https://mouhebbrm.github.io/#experience) · [View certificates](https://mouhebbrm.github.io/#certs)
 
-The website is hosted with GitHub Pages from the main branch. Repository updates are published automatically.
+## About this website
+
+The portfolio uses HTML5, responsive CSS and JavaScript. GitHub Pages publishes the website from the main branch.
