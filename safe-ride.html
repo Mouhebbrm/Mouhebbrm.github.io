@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safe Ride | Mouheb Bairam</title>
+<style>
+:root{--accent:#ffbd78;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101919;color:#f3f4eb;font:16px/1.55 "DM Sans",system-ui,sans-serif}main,nav,footer{max-width:1120px;margin:auto;padding:24px clamp(18px,5vw,56px)}nav,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{border-bottom:1px solid #536661}a{color:var(--accent);text-underline-offset:4px}nav a,footer a{font-size:.88rem}header{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center;margin:34px 0 40px}h1{font-size:clamp(3.4rem,7.5vw,6.2rem);letter-spacing:-.07em;line-height:.98;margin:.18em 0 .32em}h2{letter-spacing:-.035em;line-height:1.1}small,label{color:#becac3}p{max-width:64ch}figure{margin:0;background:radial-gradient(ellipse at 50% 45%,#344744,#192623 72%);border:1px solid #50625b;border-radius:16px;overflow:hidden}canvas{display:block;width:100%;height:320px;touch-action:pan-y}figcaption{padding:10px 20px 18px;color:#c3cec7;font-size:.88rem}input{accent-color:var(--accent);width:100%}section{border-top:1px solid #4e5d58;padding:20px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:40px}output{display:block;color:var(--accent);font-size:2rem;font-weight:700}select,button{background:#23342e;color:#fff;border:1px solid #74867e;padding:9px;border-radius:6px}button{cursor:pointer}dt{color:var(--accent);font-weight:bold}dd{margin:0 0 12px}footer{border-top:1px solid #50625b}@media(max-width:700px){header,.columns{grid-template-columns:1fr;gap:18px}canvas{height:275px}}
+</style><nav><a href="./">Mouheb Bairam / Portfolio</a><a href="carewalk.html">CareWalk ↗</a></nav><main>
+<header><div><small>SMU MedTech · Team prototype</small><h1>Safe Ride</h1><h2>A connected helmet for rider safety.</h2><p>Our team explored how a helmet could combine motion sensing, health monitoring and emergency alerts. We presented the prototype at SMU Project Day.</p><a href="./#projects">See original prototype photos ↗</a></div><figure><canvas aria-label="Conceptual 3D model of Safe Ride"></canvas><figcaption><label for="angle">Rotate concept model</label><input id="angle" type="range" min="-180" max="180" value="28"><button id="export">Download 3D model (.obj)</button></figcaption></figure></header>
+<div class="columns"><section><h2>System design</h2><dl><dt>Sense</dt><dd>MPU6050 motion sensor, MAX30100 pulse sensor and MQ-3 gas sensor.</dd><dt>Process</dt><dd>Raspberry Pi 4 and Python bring the sensor inputs together.</dd><dt>Communicate</dt><dd>The project includes GSM, Firebase and a Flutter app.</dd></dl></section><section><h2>Sensor simulator</h2><p>Explore how a change in acceleration can trigger a review flag in a simplified motion monitor.</p><label for="reading">Acceleration magnitude (g)</label><input id="reading" type="range" min="0" max="6" value="1" step="0.1"><output id="result" for="reading"></output><div id="state" aria-live="polite"></div><p><small>Synthetic readings and illustrative thresholds. This demo does not connect to hardware.</small></p></section></div>
+<section><h2>Build notes</h2><p>Try 1 g and then 3 g. The example flags the second reading. A single acceleration sample cannot establish that a crash occurred.</p><p>The interactive model is a new illustration based on the portfolio description. Its geometry is schematic and is not dimensioned for fabrication.</p><a href="https://github.com/Mouhebbrm/Mouhebbrm.github.io/blob/main/safe-ride.html">View the model and simulator source on GitHub ↗</a></section></main><footer><span>Mouheb Bairam · Computer Systems Engineering</span><a href="https://github.com/Mouhebbrm">GitHub ↗</a></footer>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const angle=document.querySelector('#angle'), reading=document.querySelector('#reading');
+const faces=[];
+function surface(point, rows, cols, color){
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+  const a=i/rows,b=(i+1)/rows,c=j/cols,d=(j+1)/cols;
+  faces.push({v:[point(a,c),point(b,c),point(b,d),point(a,d)],color});
+ }
+}
+function oval(x,y,z,rx,ry,rz,color,arc=Math.PI){
+ surface((u,v)=>[x+rx*Math.sin(u*arc)*Math.cos(v*2*Math.PI),y+ry*Math.cos(u*arc),z+rz*Math.sin(u*arc)*Math.sin(v*2*Math.PI)],16,36,color);
+}
+function box(x,y,z,w,h,d,color){
+ const v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([a,b,c])=>[x+a*w/2,y+b*h/2,z+c*d/2]);
+ for(const ids of [[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]])faces.push({v:ids.map(i=>v[i]),color});
+}
+oval(0,-.22,0,1.24,1.37,1.04,[241,163,83],1.85);
+oval(0,-.46,0,1.25,.18,1.05,[57,66,65]);
+oval(0,.09,.72,1.08,.46,.44,[65,114,128]);
+box(0,1.12,.12,.44,.18,.47,[65,74,70]);
+box(.02,1.22,.15,.20,.05,.20,[112,184,150]);
+box(-1.15,-.18,0,.18,.38,.38,[76,82,78]);
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
+ const yaw=angle.value*Math.PI/180,s=Math.min(w,h)*.29;
+ function transform([x,y,z]){
+  const a=x*Math.cos(yaw)+z*Math.sin(yaw), b=z*Math.cos(yaw)-x*Math.sin(yaw);
+  return [a,y*.961-b*.276,b*.961+y*.276];
+ }
+ const polygons=faces.map(f=>({v:f.v.map(transform),color:f.color}));
+ polygons.sort((a,b)=>a.v.reduce((t,p)=>t+p[2],0)-b.v.reduce((t,p)=>t+p[2],0));
+ for(const {v,color} of polygons){
+  const [a,b,c]=v, ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;
+  const light=.55+.45*Math.abs((-.4*nx+.72*ny+.55*nz)/len);
+  ctx.fillStyle='rgb('+color.map(n=>Math.round(n*light)).join(',')+')';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.6;
+  ctx.beginPath();v.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](w/2+x*s,h*.51-y*s));ctx.closePath();ctx.fill();ctx.stroke();
+ }
+}
+angle.oninput=draw;window.addEventListener('resize',draw);draw();
+document.querySelector('#export').onclick=()=>{
+ const lines=['# Safe Ride concept model'];let i=1;
+ for(const f of faces){for(const p of f.v)lines.push('v '+p.map(n=>n.toFixed(5)).join(' '));lines.push('f '+[i,i+1,i+2,i+3].join(' '));i+=4}
+ const a=document.createElement('a');a.download='safe-ride.obj';a.href=URL.createObjectURL(new Blob([lines.join('\n')]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function update(){const v=Number(reading.value);document.querySelector('#result').textContent=v+' g';document.querySelector('#state').textContent=v>=3?'Simulated event flagged for review':'Below demo event threshold'}
+reading.oninput=update;update();
+</script></html>
