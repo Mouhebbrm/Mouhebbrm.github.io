@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareWalk | Mouheb Bairam</title>
+<style>
+:root{--accent:#9cdebf;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101919;color:#f3f4eb;font:16px/1.55 "DM Sans",system-ui,sans-serif}main,nav,footer{max-width:1120px;margin:auto;padding:24px clamp(18px,5vw,56px)}nav,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{border-bottom:1px solid #536661}a{color:var(--accent);text-underline-offset:4px}nav a,footer a{font-size:.88rem}header{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center;margin:34px 0 40px}h1{font-size:clamp(3.4rem,7.5vw,6.2rem);letter-spacing:-.07em;line-height:.98;margin:.18em 0 .32em}h2{letter-spacing:-.035em;line-height:1.1}small,label{color:#becac3}p{max-width:64ch}figure{margin:0;background:radial-gradient(ellipse at 50% 45%,#344744,#192623 72%);border:1px solid #50625b;border-radius:16px;overflow:hidden}canvas{display:block;width:100%;height:320px;touch-action:pan-y}figcaption{padding:10px 20px 18px;color:#c3cec7;font-size:.88rem}input{accent-color:var(--accent);width:100%}section{border-top:1px solid #4e5d58;padding:20px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:40px}output{display:block;color:var(--accent);font-size:2rem;font-weight:700}select,button{background:#23342e;color:#fff;border:1px solid #74867e;padding:9px;border-radius:6px}button{cursor:pointer}dt{color:var(--accent);font-weight:bold}dd{margin:0 0 12px}footer{border-top:1px solid #50625b}@media(max-width:700px){header,.columns{grid-template-columns:1fr;gap:18px}canvas{height:275px}}
+</style><nav><a href="./">Mouheb Bairam / Portfolio</a><a href="safe-ride.html">Safe Ride ↗</a></nav><main>
+<header><div><small>SMU MedTech · Team prototype</small><h1>CareWalk</h1><h2>An assistive cane that senses its surroundings.</h2><p>Our team explored obstacle sensing, fall detection and location sharing in a smart cane prototype.</p><a href="./#projects">See original prototype photos ↗</a></div><figure><canvas aria-label="Conceptual 3D model of CareWalk"></canvas><figcaption><label for="angle">Rotate concept model</label><input id="angle" type="range" min="-180" max="180" value="28"><button id="export">Download 3D model (.obj)</button></figcaption></figure></header>
+<div class="columns"><section><h2>System design</h2><dl><dt>Sense</dt><dd>HC-SR04 ultrasonic ranging, MPU6050 motion sensing and a NEO-6M GPS module.</dd><dt>Process</dt><dd>Arduino Mega, C++ and a custom PCB.</dd><dt>Share</dt><dd>An Expo mobile app forms part of the prototype.</dd></dl></section><section><h2>Sensor simulator</h2><p>Move an imaginary obstacle toward the cane to see how a distance reading maps to a proximity band.</p><label for="reading">Obstacle distance (cm)</label><input id="reading" type="range" min="5" max="200" value="100" step="1"><output id="result" for="reading"></output><div id="state" aria-live="polite"></div><p><small>Synthetic readings and illustrative thresholds. This demo does not connect to hardware.</small></p></section></div>
+<section><h2>Build notes</h2><p>Try 100 cm, 60 cm and 20 cm to explore the three example bands. They illustrate UI behaviour and do not specify a safe navigation distance.</p><p>The interactive model is a new illustration based on the portfolio description. Its geometry is schematic and is not dimensioned for fabrication.</p><a href="https://github.com/Mouhebbrm/Mouhebbrm.github.io/blob/main/carewalk.html">View the model and simulator source on GitHub ↗</a></section></main><footer><span>Mouheb Bairam · Computer Systems Engineering</span><a href="https://github.com/Mouhebbrm">GitHub ↗</a></footer>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const angle=document.querySelector('#angle'), reading=document.querySelector('#reading');
+const faces=[];
+function surface(point, rows, cols, color){
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+  const a=i/rows,b=(i+1)/rows,c=j/cols,d=(j+1)/cols;
+  faces.push({v:[point(a,c),point(b,c),point(b,d),point(a,d)],color});
+ }
+}
+function oval(x,y,z,rx,ry,rz,color,arc=Math.PI){
+ surface((u,v)=>[x+rx*Math.sin(u*arc)*Math.cos(v*2*Math.PI),y+ry*Math.cos(u*arc),z+rz*Math.sin(u*arc)*Math.sin(v*2*Math.PI)],16,36,color);
+}
+function box(x,y,z,w,h,d,color){
+ const v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([a,b,c])=>[x+a*w/2,y+b*h/2,z+c*d/2]);
+ for(const ids of [[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]])faces.push({v:ids.map(i=>v[i]),color});
+}
+box(0,-.1,0,.14,3.55,.14,[185,203,194]);
+oval(.22,1.66,0,.71,.19,.19,[103,191,154]);
+box(0,.91,.08,.51,.69,.40,[78,140,121]);
+for(const x of [-.13,.13])oval(x,1.02,.31,.10,.10,.045,[209,217,207]);
+box(0,-1.94,0,.26,.26,.26,[69,78,76]);
+box(0,-.52,0,.17,.17,.17,[112,190,151]);
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
+ const yaw=angle.value*Math.PI/180,s=Math.min(w,h)*.205;
+ function transform([x,y,z]){
+  const a=x*Math.cos(yaw)+z*Math.sin(yaw), b=z*Math.cos(yaw)-x*Math.sin(yaw);
+  return [a,y*.961-b*.276,b*.961+y*.276];
+ }
+ const polygons=faces.map(f=>({v:f.v.map(transform),color:f.color}));
+ polygons.sort((a,b)=>a.v.reduce((t,p)=>t+p[2],0)-b.v.reduce((t,p)=>t+p[2],0));
+ for(const {v,color} of polygons){
+  const [a,b,c]=v, ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;
+  const light=.55+.45*Math.abs((-.4*nx+.72*ny+.55*nz)/len);
+  ctx.fillStyle='rgb('+color.map(n=>Math.round(n*light)).join(',')+')';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.6;
+  ctx.beginPath();v.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](w/2+x*s,h*.51-y*s));ctx.closePath();ctx.fill();ctx.stroke();
+ }
+}
+angle.oninput=draw;window.addEventListener('resize',draw);draw();
+document.querySelector('#export').onclick=()=>{
+ const lines=['# CareWalk concept model'];let i=1;
+ for(const f of faces){for(const p of f.v)lines.push('v '+p.map(n=>n.toFixed(5)).join(' '));lines.push('f '+[i,i+1,i+2,i+3].join(' '));i+=4}
+ const a=document.createElement('a');a.download='carewalk.obj';a.href=URL.createObjectURL(new Blob([lines.join('\n')]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function update(){const v=Number(reading.value);document.querySelector('#result').textContent=v+' cm';document.querySelector('#state').textContent=v<=30?'Near obstacle':v<=80?'Obstacle approaching':'Clear in this simulation'}
+reading.oninput=update;update();
+</script></html>
