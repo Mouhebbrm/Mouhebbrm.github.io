@@ -1,5 +1,15 @@
 # Mouheb Bairam — Portfolio
 
+## Interactive projects
+
+| Project | Explore | Source |
+| --- | --- | --- |
+| Safe Ride | [Rotate the helmet and simulate motion](https://mouhebbrm.github.io/safe-ride.html) | [3D model and simulator](safe-ride.html) |
+| CareWalk | [Explore the cane and vary obstacle distance](https://mouhebbrm.github.io/carewalk.html) | [3D model and simulator](carewalk.html) |
+| Jarvis CLI | [Download and run the offline terminal assistant](https://mouhebbrm.github.io/jarvis.html) | [Python](jarvis.py) |
+
+[Download the three projects as ZIP files](https://mouhebbrm.github.io/downloads.html). The embedded demos use schematic models and synthetic readings.
+
 I study Computer Systems Engineering at SMU MedTech in Tunis. I’m interested in how software interprets sensor readings and communicates with devices in the field.
 
 [Visit my portfolio](https://mouhebbrm.github.io/)
